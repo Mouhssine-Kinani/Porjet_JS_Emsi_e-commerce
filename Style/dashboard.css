@@ -1,0 +1,212 @@
+/* dashboard.css - Styles spécifiques au tableau de bord */
+
+/* Main Container */
+main {
+    min-height: calc(100vh - 4rem);
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* KPI Cards */
+.bg-white.rounded-xl {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bg-white.rounded-xl:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* KPI Number Animation */
+@keyframes countUp {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.text-3xl.font-bold {
+    animation: countUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Icon Containers */
+.w-16.h-16.rounded-full {
+    transition: all 0.3s ease;
+}
+
+.bg-white.rounded-xl:hover .w-16.h-16.rounded-full {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Gradient Backgrounds for Icons */
+.bg-blue-100 {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+}
+
+.bg-green-100 {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+}
+
+.bg-yellow-100 {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+}
+
+.bg-purple-100 {
+    background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+}
+
+.bg-pink-100 {
+    background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+}
+
+.bg-red-100 {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+}
+
+/* Dark Mode Gradients */
+.dark .bg-blue-900 {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+}
+
+.dark .bg-green-900 {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+}
+
+.dark .bg-yellow-900 {
+    background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+}
+
+.dark .bg-purple-900 {
+    background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
+}
+
+.dark .bg-pink-900 {
+    background: linear-gradient(135deg, #831843 0%, #9f1239 100%);
+}
+
+.dark .bg-red-900 {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+}
+
+/* Chart Containers */
+.bg-white.rounded-xl.shadow-lg {
+    animation: slideInUp 0.6s ease;
+    animation-fill-mode: backwards;
+}
+
+.bg-white.rounded-xl.shadow-lg:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.bg-white.rounded-xl.shadow-lg:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.bg-white.rounded-xl.shadow-lg:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Page Header */
+h1.text-3xl {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.dark h1.text-3xl {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Grid Responsive */
+.grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .grid {
+        gap: 1rem;
+    }
+    
+    .bg-white.rounded-xl {
+        padding: 1rem;
+    }
+}
+
+/* Loading State */
+.loading-skeleton {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s ease-in-out infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.dark .loading-skeleton {
+    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+    background-size: 200% 100%;
+}
+
+/* Responsive Charts */
+#pieChart,
+#donutChart,
+#barChart,
+#lineChart,
+#areaChart {
+    width: 100%;
+    height: auto;
+}
+
+/* Print Styles */
+@media print {
+    #navbar,
+    #sidebar,
+    button {
+        display: none !important;
+    }
+    
+    main {
+        margin-left: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    .bg-white.rounded-xl {
+        page-break-inside: avoid;
+    }
+}
