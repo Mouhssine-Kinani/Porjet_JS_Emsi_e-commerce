@@ -5,8 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>$hopHub - Produits</title>
     
-    <!-- Tailwind CSS CDN -->
+    
+    <!-- Tailwind CSS CDN with dark mode configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            800: '#1f2937',
+                            900: '#111827',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -23,7 +39,7 @@
     <link rel="stylesheet" href="../Style/products.css">
     <link rel="stylesheet" href="../Style/mobile-rtl.css"> 
 </head>
-<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
     
     <!-- Navbar (Same as dashboard) -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-md z-40">
@@ -50,7 +66,7 @@
                     <option value="ar">🇸🇦</option>
                 </select>
 
-                <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                <button id="darkModeToggle" class="transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
                     <i class="fas fa-moon dark:hidden text-gray-600"></i>
                     <i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
                 </button>
@@ -341,6 +357,8 @@
     </div>
 
     <!-- Scripts -->
+    <!-- Scripts -->
+    <script type="module" src="../Scripts/theme.js"></script>
     <script type="module" src="../Scripts/navbar.js"></script>
     <script type="module" src="../Scripts/sidebar.js"></script>
     <script type="module" src="../Scripts/products.js"></script>
