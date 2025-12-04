@@ -1,8 +1,17 @@
-// theme.js - Gestionnaire de thème (Dark Mode) - CORRIGÉ
+// theme.js - Gestionnaire de thème (Dark Mode) - UPDATED
 
 class ThemeManager {
     constructor() {
-        this.theme = localStorage.getItem('theme') || 'light';
+        // Check for saved theme preference, else check system preference
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        this.theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+        
+        // Apply theme immediately
+        this.applyTheme(this.theme);
+        
+        // Initialize event listeners
         this.init();
     }
 
@@ -38,35 +47,51 @@ class ThemeManager {
     toggleTheme() {
         this.theme = this.theme === 'light' ? 'dark' : 'light';
         this.applyTheme(this.theme);
-        localStorage.setItem('theme', this.theme);
         
-        // Dispatch event pour notifier les autres composants
-        window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: this.theme } }));
+        // Dispatch event to notify other components
+        window.dispatchEvent(new CustomEvent('themeChanged', { 
+            detail: { theme: this.theme } 
+        }));
     }
 
     applyTheme(theme) {
         const html = document.documentElement;
         
-        if (theme === 'dark') {
-            html.classList.add('dark');
-            document.body.classList.add('dark');
-        } else {
-            html.classList.remove('dark');
-            document.body.classList.remove('dark');
-        }
-
-        // Forcer le recalcul du style
-        void document.body.offsetHeight;
-
-        // Animation du toggle
+        // Remove any existing theme classes first
+        html.classList.remove('light', 'dark');
+        
+        // Apply the selected theme to both html and body for maximum compatibility
+        html.classList.add(theme);
+        document.documentElement.setAttribute('data-theme', theme);
+        
+        // Update the toggle state if it exists
         const toggle = document.getElementById('darkModeToggle');
         if (toggle) {
+            // Update the toggle icon
+            const moonIcon = toggle.querySelector('.fa-moon');
+            const sunIcon = toggle.querySelector('.fa-sun');
+            
+            if (theme === 'dark') {
+                moonIcon?.classList.add('hidden');
+                sunIcon?.classList.remove('hidden');
+            } else {
+                moonIcon?.classList.remove('hidden');
+                sunIcon?.classList.add('hidden');
+            }
+            
+            // Add animation
             toggle.style.transition = 'transform 0.3s ease';
             toggle.style.transform = 'rotate(360deg)';
             setTimeout(() => {
                 toggle.style.transform = 'rotate(0deg)';
             }, 300);
         }
+        
+        // Save to localStorage
+        localStorage.setItem('theme', theme);
+        
+        // Force a reflow to ensure the transition happens
+        void html.offsetHeight;
     }
 
     static getCurrentTheme() {

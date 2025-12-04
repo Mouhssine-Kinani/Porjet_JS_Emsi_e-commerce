@@ -4,15 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>$hopHub - Avis</title>
+    <!-- Tailwind CSS CDN with dark mode configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            800: '#1f2937',
+                            900: '#111827',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="../Style/navbar.css">
     <link rel="stylesheet" href="../Style/sidebar.css">
     <link rel="stylesheet" href="../Style/reviews.css">
     <link rel="stylesheet" href="../Style/mobile-rtl.css">
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
     
     <nav id="navbar" class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-md z-40">
         <div class="flex items-center justify-between px-4 py-3">
@@ -27,8 +47,9 @@
                 <select id="languageSelector" class="px-3 py-2 rounded-lg border bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
                     <option value="fr">🇫🇷</option><option value="en">🇬🇧</option><option value="ar">🇸🇦</option>
                 </select>
-                <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
-                    <i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
+                <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
                 </button>
                 <div class="relative">
                     <button id="userMenuBtn" class="flex items-center space-x-2 hover:bg-gray-100 dark:hover:bg-gray-700 px-3 py-2 rounded-lg">
@@ -103,11 +124,11 @@
             </table>
         </div>
     </main>
-
+    <!-- Scripts -->
+    <script type="module" src="../Scripts/theme.js"></script>
     <script type="module" src="../Scripts/navbar.js"></script>
     <script type="module" src="../Scripts/sidebar.js"></script>
     <script type="module" src="../Scripts/reviews.js"></script>
     <script type="module" src="../Scripts/i18n.js"></script>
-    <script type="module" src="../Scripts/theme.js"></script>
 </body>
 </html>
