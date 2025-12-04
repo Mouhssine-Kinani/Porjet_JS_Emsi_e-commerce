@@ -1,0 +1,158 @@
+/* navbar.css - Styles pour la barre de navigation */
+
+#navbar {
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+#navbar:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Logo Animation */
+#navbar .flex.items-center.space-x-2 {
+    transition: transform 0.3s ease;
+}
+
+#navbar .flex.items-center.space-x-2:hover {
+    transform: scale(1.05);
+}
+
+#navbar .flex.items-center.space-x-2 .w-10 {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* Menu Toggle Button */
+#menuToggle {
+    transition: all 0.3s ease;
+}
+
+#menuToggle:hover {
+    transform: rotate(90deg);
+}
+
+/* Search Bar Animation */
+#navbar input[type="text"] {
+    transition: all 0.3s ease;
+}
+
+#navbar input[type="text"]:focus {
+    width: 320px;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+}
+
+/* Language Selector */
+#languageSelector {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#languageSelector:hover {
+    transform: translateY(-2px);
+}
+
+/* Dark Mode Toggle */
+#darkModeToggle {
+    transition: all 0.3s ease;
+}
+
+#darkModeToggle:hover {
+    transform: rotate(180deg);
+}
+
+/* User Menu Button */
+#userMenuBtn {
+    transition: all 0.3s ease;
+}
+
+#userMenuBtn:hover {
+    transform: translateY(-2px);
+}
+
+#userAvatar {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+#userMenuBtn:hover #userAvatar {
+    border-color: #10b981;
+    transform: scale(1.1);
+}
+
+/* User Dropdown */
+#userDropdown {
+    animation: fadeInDown 0.3s ease;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#userDropdown a,
+#userDropdown button {
+    transition: all 0.2s ease;
+}
+
+#userDropdown a:hover,
+#userDropdown button:hover {
+    transform: translateX(5px);
+}
+
+/* RTL Support */
+[dir="rtl"] #navbar .space-x-4 {
+    direction: rtl;
+}
+
+[dir="rtl"] #userDropdown a:hover,
+[dir="rtl"] #userDropdown button:hover {
+    transform: translateX(-5px);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    #navbar input[type="text"]:focus {
+        width: 100%;
+    }
+    
+    #navbar .flex.items-center.space-x-4 {
+        gap: 0.5rem;
+    }
+}
+
+/* Notification Badge */
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ef4444;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 10px;
+    animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}

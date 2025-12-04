@@ -1,0 +1,42 @@
+/* categories.css */
+
+table tbody tr {
+    transition: all 0.2s ease;
+}
+
+table tbody tr:hover {
+    transform: scale(1.01);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+table tbody button {
+    transition: all 0.2s ease;
+}
+
+table tbody button:hover {
+    transform: scale(1.3);
+}
+
+#categoryModal {
+    animation: fadeIn 0.3s ease;
+}
+
+#categoryModal > div {
+    animation: slideInDown 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$hopHub - Clients</title>
+    <!-- Tailwind CSS CDN with dark mode configuration -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            800: '#1f2937',
+                            900: '#111827',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="../Style/navbar.css">
+    <link rel="stylesheet" href="../Style/sidebar.css">
+    <link rel="stylesheet" href="../Style/customers.css">
+    <link rel="stylesheet" href="../Style/mobile-rtl.css"> 
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    
+    <!-- Copier navbar de orders.html -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-md z-40">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center space-x-4">
+                <button id="menuToggle" class="lg:hidden text-gray-600 dark:text-gray-300"><i class="fas fa-bars text-xl"></i></button>
+                <a href="dashboard.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center"><i class="fas fa-shopping-cart text-white"></i></div>
+                    <span class="text-xl font-bold"><span class="text-green-500">$</span><span class="text-gray-800 dark:text-white">hopHub</span></span>
+                </a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <select id="languageSelector" class="px-3 py-2 rounded-lg border bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                    <option value="fr">🇫🇷</option><option value="en">🇬🇧</option><option value="ar">🇸🇦</option>
+                </select>
+                <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
+                </button>
+                <div class="relative">
+                    <button id="userMenuBtn" class="flex items-center space-x-2 hover:bg-gray-100 dark:hover:bg-gray-700 px-3 py-2 rounded-lg">
+                        <img id="userAvatar" src="" class="w-8 h-8 rounded-full">
+                        <div class="hidden md:block text-left">
+                            <p id="userName" class="text-sm font-semibold text-gray-800 dark:text-white"></p>
+                            <p id="userRole" class="text-xs text-gray-500 dark:text-gray-400"></p>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-400"></i>
+                    </button>
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border">
+                        <a href="#" id="profileBtn" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-user mr-2"></i> Profil</a>
+                        <a href="#" id="settingsBtn" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-cog mr-2"></i> Paramètres</a>
+                        <hr class="border-gray-200 dark:border-gray-700">
+                        <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-sign-out-alt mr-2"></i> Déconnexion</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-16 bottom-0 w-64 bg-white dark:bg-gray-800 shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform z-30 overflow-y-auto">
+        <div class="p-4">
+            <ul class="space-y-2">
+                <li><a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-chart-line"></i><span>Tableau de bord</span></a></li>
+                <li><a href="products.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-box"></i><span>Produits</span></a></li>
+                <li><a href="categories.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-tags"></i><span>Catégories</span></a></li>
+                <li><a href="orders.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-shopping-cart"></i><span>Commandes</span></a></li>
+                <li><a href="customers.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-green-50 dark:bg-green-900 text-green-600 dark:text-green-400 font-semibold"><i class="fas fa-users"></i><span>Clients</span></a></li>
+                <li><a href="reviews.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"><i class="fas fa-star"></i><span>Avis</span></a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="lg:ml-64 mt-16 p-6">
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">Clients</h1>
+            <p class="text-gray-600 dark:text-gray-400">Gérez vos clients</p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex-1 min-w-[200px] max-w-md">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Rechercher..." class="w-full px-4 py-2 pl-10 rounded-lg border">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                <button id="exportCSVBtn" class="px-4 py-2 bg-blue-500 text-white rounded-lg"><i class="fas fa-file-csv mr-2"></i>Export CSV</button>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Nom</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Email</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Téléphone</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Commandes</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium uppercase">Total Dépensé</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+            </table>
+        </div>
+    </main>
+    <!-- Scripts -->
+    <script type="module" src="../Scripts/i18n.js"></script>
+    <script type="module" src="../Scripts/theme.js"></script>
+    <script type="module" src="../Scripts/navbar.js"></script>
+    <script type="module" src="../Scripts/sidebar.js"></script>
+    <script type="module" src="../Scripts/customers.js"></script>
+</body>
+</html>
