@@ -300,7 +300,7 @@ class Dashboard {
     createAreaChart(textColor, gridColor) {
         // Simuler le trafic utilisateurs
         const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-        const visitors = [320, 430, 350, 520, 590, 480, 410];
+        const visitors = [320, 430, 520, 590, 480, 410, 500];
 
         const options = {
             series: [{
