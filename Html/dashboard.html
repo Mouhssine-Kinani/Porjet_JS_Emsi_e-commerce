@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$hopHub - Dashboard</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../Style/navbar.css">
+    <link rel="stylesheet" href="../Style/sidebar.css">
+    <link rel="stylesheet" href="../Style/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-md z-40">
+        <div class="flex items-center justify-between px-4 py-3">
+            
+            <!-- Left: Menu Toggle & Logo -->
+            <div class="flex items-center space-x-4">
+                <button id="menuToggle" class="lg:hidden text-gray-600 dark:text-gray-300 hover:text-green-500">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                
+                <a href="dashboard.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shopping-cart text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold">
+                        <span class="text-green-500">$</span><span class="text-gray-800 dark:text-white">hopHub</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- Right: User Info, Language, Dark Mode -->
+            <div class="flex items-center space-x-4">
+                
+                <!-- Search Bar (Desktop) -->
+                <div class="hidden md:block relative">
+                    <input 
+                        type="text" 
+                        placeholder="Rechercher..." 
+                        class="w-64 px-4 py-2 pl-10 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                        data-translate="common.search"
+                    >
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+
+                <!-- Language Selector -->
+                <select id="languageSelector" class="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none">
+                    <option value="fr">🇫🇷</option>
+                    <option value="en">🇬🇧</option>
+                    <option value="ar">🇸🇦</option>
+                </select>
+
+                <!-- Dark Mode Toggle -->
+                <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <i class="fas fa-moon dark:hidden text-gray-600"></i>
+                    <i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
+                </button>
+
+                <!-- User Menu -->
+                <div class="relative">
+                    <button id="userMenuBtn" class="flex items-center space-x-2 hover:bg-gray-100 dark:hover:bg-gray-700 px-3 py-2 rounded-lg">
+                        <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=10b981&color=fff" alt="User" class="w-8 h-8 rounded-full">
+                        <div class="hidden md:block text-left">
+                            <p id="userName" class="text-sm font-semibold text-gray-800 dark:text-white">User</p>
+                            <p id="userRole" class="text-xs text-gray-500 dark:text-gray-400">Role</p>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-400"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700">
+                        <a href="#" id="profileBtn" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i class="fas fa-user mr-2"></i> Profil
+                        </a>
+                        <a href="#" id="settingsBtn" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i class="fas fa-cog mr-2"></i> Paramètres
+                        </a>
+                        <hr class="border-gray-200 dark:border-gray-700">
+                        <button id="logoutBtn" class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i class="fas fa-sign-out-alt mr-2"></i> <span data-translate="nav.logout">Déconnexion</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-16 bottom-0 w-64 bg-white dark:bg-gray-800 shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-30 overflow-y-auto">
+        <div class="p-4">
+            <ul class="space-y-2">
+                <li>
+                    <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-green-50 dark:bg-green-900 text-green-600 dark:text-green-400 font-semibold">
+                        <i class="fas fa-chart-line"></i>
+                        <span data-translate="nav.dashboard">Tableau de bord</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="products.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-box"></i>
+                        <span data-translate="nav.products">Produits</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="categories.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-tags"></i>
+                        <span data-translate="nav.categories">Catégories</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="orders.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span data-translate="nav.orders">Commandes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="customers.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-users"></i>
+                        <span data-translate="nav.customers">Clients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="reviews.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-star"></i>
+                        <span data-translate="nav.reviews">Avis</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Admin Only Section -->
+            <div id="adminSection" class="hidden mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <p class="px-4 text-xs font-semibold text-gray-400 uppercase mb-2">Administration</p>
+                <ul class="space-y-2">
+                    <li>
+                        <button id="resetDataBtn" class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>Réinitialiser les données</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lg:ml-64 mt-16 p-6">
+        
+        <!-- Page Header -->
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2" data-translate="dashboard.title">
+                Tableau de bord
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400">
+                <span data-translate="dashboard.welcome">Bienvenue</span>, <span id="welcomeUser">User</span>!
+            </p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Card 1: Total Products -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-translate="kpi.totalProducts">Total Produits</p>
+                        <h3 id="totalProducts" class="text-3xl font-bold text-gray-800 dark:text-white mt-2">0</h3>
+                    </div>
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-box text-blue-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Total Orders -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-translate="kpi.totalOrders">Total Commandes</p>
+                        <h3 id="totalOrders" class="text-3xl font-bold text-gray-800 dark:text-white mt-2">0</h3>
+                    </div>
+                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-shopping-cart text-green-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Total Revenue -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-translate="kpi.totalRevenue">Revenu Total</p>
+                        <h3 id="totalRevenue" class="text-3xl font-bold text-gray-800 dark:text-white mt-2">$0</h3>
+                    </div>
+                    <div class="w-16 h-16 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-dollar-sign text-yellow-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Active Customers -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-translate="kpi.activeCustomers">Clients Actifs</p>
+                        <h3 id="activeCustomers" class="text-3xl font-bold text-gray-800 dark:text-white mt-2">0</h3>
+                    </div>
+                    <div class="w-16 h-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-purple-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: Top Product -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-translate="kpi.topProduct">Produit Populaire</p>
+                        <h3 id="topProduct" class="text-lg font-bold text-gray-800 dark:text-white mt-2">-</h3>
+                    </div>
+                    <div class="w-16 h-16 bg-pink-100 dark:bg-pink-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-crown text-pink-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: Pending Orders -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-translate="kpi.pendingOrders">Commandes en Attente</p>
+                        <h3 id="pendingOrders" class="text-3xl font-bold text-gray-800 dark:text-white mt-2">0</h3>
+                    </div>
+                    <div class="w-16 h-16 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-clock text-red-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            
+            <!-- Pie Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Répartition des Catégories</h3>
+                <div id="pieChart"></div>
+            </div>
+
+            <!-- Donut Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Statut des Commandes</h3>
+                <div id="donutChart"></div>
+            </div>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Ventes Mensuelles</h3>
+            <div id="barChart"></div>
+        </div>
+
+        <!-- Line Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Évolution des Revenus</h3>
+            <div id="lineChart"></div>
+        </div>
+
+        <!-- Area Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Trafic Utilisateurs</h3>
+            <div id="areaChart"></div>
+        </div>
+
+    </main>
+
+    <!-- Scripts -->
+    <script type="module" src="../Scripts/navbar.js"></script>
+    <script type="module" src="../Scripts/sidebar.js"></script>
+    <script type="module" src="../Scripts/dashboard.js"></script>
+    <script type="module" src="../Scripts/i18n.js"></script>
+    <script type="module" src="../Scripts/theme.js"></script>
+</body>
+</html>

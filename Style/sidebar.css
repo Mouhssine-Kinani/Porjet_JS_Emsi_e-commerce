@@ -1,0 +1,168 @@
+/* sidebar.css - Styles pour le menu latéral */
+
+#sidebar {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+}
+
+/* Sidebar Links */
+#sidebar a {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+#sidebar a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 3px;
+    background: linear-gradient(180deg, #10b981, #059669);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+}
+
+#sidebar a:hover::before,
+#sidebar a.active::before {
+    transform: scaleY(1);
+}
+
+#sidebar a:hover {
+    transform: translateX(5px);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+/* Active State */
+#sidebar a.active {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.dark #sidebar a.active {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+    color: #10b981;
+}
+
+/* Icons Animation */
+#sidebar a i {
+    transition: all 0.3s ease;
+}
+
+#sidebar a:hover i {
+    transform: scale(1.2) rotate(5deg);
+}
+
+/* Scrollbar Styling */
+#sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+#sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#sidebar::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+}
+
+.dark #sidebar::-webkit-scrollbar-thumb {
+    background: #4b5563;
+}
+
+#sidebar::-webkit-scrollbar-thumb:hover {
+    background: #10b981;
+}
+
+/* Admin Section */
+#adminSection {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Overlay */
+@media (max-width: 1023px) {
+    #sidebar {
+        box-shadow: 2px 0 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    #sidebar.-translate-x-full {
+        box-shadow: none;
+    }
+}
+
+/* RTL Support */
+[dir="rtl"] #sidebar {
+    left: auto;
+    right: 0;
+    transform: translateX(100%);
+}
+
+[dir="rtl"] #sidebar.lg\:translate-x-0 {
+    transform: translateX(0);
+}
+
+[dir="rtl"] #sidebar.-translate-x-full {
+    transform: translateX(100%);
+}
+
+[dir="rtl"] #sidebar a::before {
+    left: auto;
+    right: 0;
+}
+
+[dir="rtl"] #sidebar a:hover {
+    transform: translateX(-5px);
+}
+
+/* Main content adjustment for RTL */
+[dir="rtl"] main.lg\:ml-64 {
+    margin-left: 0;
+    margin-right: 16rem;
+}
+
+/* Hover Effects for Buttons */
+#sidebar button {
+    transition: all 0.3s ease;
+}
+
+#sidebar button:hover {
+    transform: translateX(5px);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+[dir="rtl"] #sidebar button:hover {
+    transform: translateX(-5px);
+}
+
+/* Badge for Notifications */
+.sidebar-badge {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    background: #ef4444;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+[dir="rtl"] .sidebar-badge {
+    right: auto;
+    left: 1rem;
+}
