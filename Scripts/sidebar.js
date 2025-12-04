@@ -4,6 +4,7 @@ class Sidebar {
     constructor() {
         this.sidebar = document.getElementById('sidebar');
         this.menuToggle = document.getElementById('menuToggle');
+        this.isOpen = false;
         this.init();
     }
 
@@ -11,6 +12,10 @@ class Sidebar {
         this.setActiveMenuItem();
         this.attachEventListeners();
         this.handleResize();
+        // Close sidebar by default on mobile
+        if (window.innerWidth <= 1010) {
+            this.closeSidebar();
+        }
     }
 
     setActiveMenuItem() {
@@ -45,9 +50,9 @@ class Sidebar {
 
         // Fermer le sidebar en cliquant en dehors (mobile uniquement)
         document.addEventListener('click', (e) => {
-            if (window.innerWidth < 1024) {
+            if (window.innerWidth <= 1010) {
                 if (!this.sidebar.contains(e.target) && !this.menuToggle.contains(e.target)) {
-                    if (!this.sidebar.classList.contains('-translate-x-full')) {
+                    if (this.isOpen) {
                         this.closeSidebar();
                     }
                 }
@@ -69,29 +74,30 @@ class Sidebar {
     }
 
     toggleSidebar() {
-        this.sidebar.classList.toggle('-translate-x-full');
-        
-        // Animation de l'icône du menu
-        if (this.menuToggle) {
-            const icon = this.menuToggle.querySelector('i');
-            if (this.sidebar.classList.contains('-translate-x-full')) {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+        if (window.innerWidth <= 1010) {
+            this.isOpen = !this.isOpen;
+            if (this.isOpen) {
+                this.sidebar.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                this.menuToggle.querySelector('i').classList.replace('fa-bars', 'fa-times');
             } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
+                this.sidebar.classList.remove('show');
+                document.body.style.overflow = '';
+                this.menuToggle.querySelector('i').classList.replace('fa-times', 'fa-bars');
             }
         }
     }
 
     closeSidebar() {
-        if (window.innerWidth < 1024) {
-            this.sidebar.classList.add('-translate-x-full');
-            
+        if (window.innerWidth <= 1010) {
+            this.isOpen = false;
+            this.sidebar.classList.remove('show');
+            document.body.style.overflow = '';
             if (this.menuToggle) {
                 const icon = this.menuToggle.querySelector('i');
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+                if (icon) {
+                    icon.classList.replace('fa-times', 'fa-bars');
+                }
             }
         }
     }
