@@ -49,9 +49,14 @@ class ThemeManager {
         
         if (theme === 'dark') {
             html.classList.add('dark');
+            document.body.classList.add('dark');
         } else {
             html.classList.remove('dark');
+            document.body.classList.remove('dark');
         }
+
+        // Forcer le recalcul du style
+        void document.body.offsetHeight;
 
         // Animation du toggle
         const toggle = document.getElementById('darkModeToggle');

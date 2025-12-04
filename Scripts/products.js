@@ -482,8 +482,8 @@ class ProductsManager {
             title: product.title,
             html: `
                 <div class="text-left">
-                    <img src="${product.image}" alt="${product.title}" class="w-full h-64 object-cover rounded-lg mb-4">
-                    <p class="mb-2"><strong>Prix:</strong> $${product.price.toFixed(2)}</p>
+                    <img src="${product.image}" alt="${product.title}" class="w-full max-h-64 object-contain rounded-lg mb-4 bg-gray-50 dark:bg-gray-700 p-4">
+                    <p class="mb-2"><strong>Prix:</strong> ${product.price.toFixed(2)}</p>
                     <p class="mb-2"><strong>Catégorie:</strong> ${product.category}</p>
                     <p class="mb-2"><strong>Stock:</strong> ${product.stock || 0}</p>
                     <p class="mb-2"><strong>Description:</strong></p>

@@ -5,6 +5,70 @@
     will-change: transform;
 }
 
+/* LTR (Par défaut) */
+#sidebar {
+    left: 0;
+    right: auto;
+}
+
+/* Mobile LTR - Caché par défaut */
+@media (max-width: 1023px) {
+    #sidebar {
+        transform: translateX(-100%);
+    }
+    
+    #sidebar:not(.-translate-x-full) {
+        transform: translateX(0);
+    }
+}
+
+/* Desktop LTR - Visible par défaut */
+@media (min-width: 1024px) {
+    #sidebar {
+        transform: translateX(0) !important;
+    }
+}
+
+/* RTL Support */
+[dir="rtl"] #sidebar {
+    left: auto;
+    right: 0;
+}
+
+/* Mobile RTL - Caché par défaut */
+@media (max-width: 1023px) {
+    [dir="rtl"] #sidebar {
+        transform: translateX(100%);
+    }
+    
+    [dir="rtl"] #sidebar:not(.translate-x-full) {
+        transform: translateX(0);
+    }
+}
+
+/* Desktop RTL - Visible par défaut */
+@media (min-width: 1024px) {
+    [dir="rtl"] #sidebar {
+        transform: translateX(0) !important;
+    }
+}
+
+/* Main content adjustment */
+main.lg\:ml-64 {
+    margin-left: 0;
+}
+
+@media (min-width: 1024px) {
+    main.lg\:ml-64 {
+        margin-left: 16rem;
+    }
+    
+    [dir="rtl"] main.lg\:ml-64 {
+        margin-left: 0;
+        margin-right: 16rem;
+    }
+}
+
 /* Sidebar Links */
 #sidebar a {
     transition: all 0.3s ease;
@@ -24,6 +88,11 @@
     transition: transform 0.3s ease;
 }
 
+[dir="rtl"] #sidebar a::before {
+    left: auto;
+    right: 0;
+}
+
 #sidebar a:hover::before,
 #sidebar a.active::before {
     transform: scaleY(1);
@@ -32,6 +101,10 @@
 #sidebar a:hover {
     transform: translateX(5px);
     background: rgba(16, 185, 129, 0.1);
+}
+
+[dir="rtl"] #sidebar a:hover {
+    transform: translateX(-5px);
 }
 
 /* Active State */
@@ -102,36 +175,14 @@
     #sidebar.-translate-x-full {
         box-shadow: none;
     }
-}
-
-/* RTL Support */
-[dir="rtl"] #sidebar {
-    left: auto;
-    right: 0;
-    transform: translateX(100%);
-}
-
-[dir="rtl"] #sidebar.lg\:translate-x-0 {
-    transform: translateX(0);
-}
-
-[dir="rtl"] #sidebar.-translate-x-full {
-    transform: translateX(100%);
-}
-
-[dir="rtl"] #sidebar a::before {
-    left: auto;
-    right: 0;
-}
-
-[dir="rtl"] #sidebar a:hover {
-    transform: translateX(-5px);
-}
-
-/* Main content adjustment for RTL */
-[dir="rtl"] main.lg\:ml-64 {
-    margin-left: 0;
-    margin-right: 16rem;
+    
+    [dir="rtl"] #sidebar {
+        box-shadow: -2px 0 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    [dir="rtl"] #sidebar.translate-x-full {
+        box-shadow: none;
+    }
 }
 
 /* Hover Effects for Buttons */
