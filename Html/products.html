@@ -60,6 +60,12 @@
             </div>
 
             <div class="flex items-center space-x-4">
+                <!-- Cart Button -->
+                <button id="cartBtn" class="hidden relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-shopping-cart text-gray-600 dark:text-gray-300"></i>
+                    <span id="cartBadge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </button>
+
                 <select id="languageSelector" class="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
                     <option value="fr">🇫🇷</option>
                     <option value="en">🇬🇧</option>
@@ -360,13 +366,41 @@
         </div>
     </div>
 
-    <!-- Scripts -->
+    <!-- Cart Modal -->
+    <div id="cartModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
+                        <i class="fas fa-shopping-cart mr-2"></i>Panier (<span id="cartCount">0</span>)
+                    </h2>
+                    <button id="closeCartModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+
+                <div id="cartItems" class="mb-6">
+                    <!-- Cart items will be rendered here -->
+                </div>
+
+                <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-lg font-semibold text-gray-800 dark:text-white">Total:</span>
+                        <span id="cartTotal" class="text-2xl font-bold text-green-600 dark:text-green-400">$0.00</span>
+                    </div>
+                    <button id="placeOrderBtn" class="w-full px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold">
+                        <i class="fas fa-check mr-2"></i>Passer la commande
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script type="module" src="../Scripts/theme.js"></script>
     <script type="module" src="../Scripts/navbar.js"></script>
     <script type="module" src="../Scripts/sidebar.js"></script>
     <script type="module" src="../Scripts/products.js"></script>
     <script type="module" src="../Scripts/i18n.js"></script>
-    <script type="module" src="../Scripts/theme.js"></script>
 </body>
 </html>

@@ -160,6 +160,12 @@
                 <p class="px-4 text-xs font-semibold text-gray-400 uppercase mb-2">Administration</p>
                 <ul class="space-y-2">
                     <li>
+                        <button id="exportDBBtn" class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i class="fas fa-download"></i>
+                            <span>Exporter DB.json</span>
+                        </button>
+                    </li>
+                    <li>
                         <button id="resetDataBtn" class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
                             <i class="fas fa-sync-alt"></i>
                             <span>Réinitialiser les données</span>
@@ -174,13 +180,18 @@
     <main class="lg:ml-64 mt-16 p-6">
         
         <!-- Page Header -->
-        <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2" data-translate="dashboard.title">
-                Tableau de bord
-            </h1>
-            <p class="text-gray-600 dark:text-gray-400">
-                <span data-translate="dashboard.welcome">Bienvenue</span>, <span id="welcomeUser">User</span>!
-            </p>
+        <div class="mb-6 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2" data-translate="dashboard.title">
+                    Tableau de bord
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    <span data-translate="dashboard.welcome">Bienvenue</span>, <span id="welcomeUser">User</span>!
+                </p>
+            </div>
+            <button id="refreshDashboardBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">
+                <i class="fas fa-sync-alt mr-2"></i>Actualiser
+            </button>
         </div>
 
         <!-- KPI Cards -->

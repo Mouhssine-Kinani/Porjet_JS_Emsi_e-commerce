@@ -36,21 +36,83 @@ class DataManager {
             const response = await fetch(this.dbUrl);
             const data = await response.json();
 
-            // 3. Stocker les données initiales
-            localStorage.setItem(this.storageKeys.customers, JSON.stringify(data.initialData.customers));
-            localStorage.setItem(this.storageKeys.orders, JSON.stringify(data.initialData.orders));
-            localStorage.setItem(this.storageKeys.reviews, JSON.stringify(data.initialData.reviews));
+            // 3. Fusionner les données de DB.json avec localStorage (ne pas écraser les mises à jour)
+            this.mergeDataWithLocalStorage(data);
 
-            // 4. Extraire les catégories des produits
+            // 4. Créer des enregistrements clients pour les utilisateurs avec rôle "user" s'ils n'existent pas
+            this.ensureUserCustomerRecords();
+
+            // 5. Extraire les catégories des produits
             this.extractAndSaveCategories();
 
-            // 5. Marquer comme chargé
+            // 6. Marquer comme chargé
             localStorage.setItem(this.storageKeys.dataLoaded, 'true');
 
             console.log('✅ Toutes les données ont été chargées avec succès');
         } catch (error) {
             console.error('❌ Erreur lors du chargement des données:', error);
         }
+    }
+
+    // Fusionner les données de DB.json avec localStorage (préserver les mises à jour)
+    mergeDataWithLocalStorage(dbData) {
+        // Customers: Fusionner en gardant les IDs les plus élevés et en préservant les mises à jour
+        const existingCustomers = this.getCustomers();
+        const dbCustomers = dbData.initialData.customers || [];
+        
+        // Créer une map des clients existants par ID
+        const customerMap = new Map();
+        existingCustomers.forEach(c => customerMap.set(c.id, c));
+        
+        // Ajouter les clients de DB.json s'ils n'existent pas déjà
+        dbCustomers.forEach(dbCustomer => {
+            if (!customerMap.has(dbCustomer.id)) {
+                customerMap.set(dbCustomer.id, dbCustomer);
+            }
+        });
+        
+        const mergedCustomers = Array.from(customerMap.values());
+        localStorage.setItem(this.storageKeys.customers, JSON.stringify(mergedCustomers));
+
+        // Orders: Fusionner en gardant toutes les commandes (DB.json + localStorage)
+        const existingOrders = this.getOrders();
+        const dbOrders = dbData.initialData.orders || [];
+        
+        // Créer une map des commandes existantes par ID
+        const orderMap = new Map();
+        existingOrders.forEach(o => orderMap.set(o.id, o));
+        
+        // Ajouter les commandes de DB.json s'ils n'existent pas déjà
+        dbOrders.forEach(dbOrder => {
+            if (!orderMap.has(dbOrder.id)) {
+                orderMap.set(dbOrder.id, dbOrder);
+            }
+        });
+        
+        const mergedOrders = Array.from(orderMap.values());
+        localStorage.setItem(this.storageKeys.orders, JSON.stringify(mergedOrders));
+
+        // Reviews: Fusionner de la même manière
+        const existingReviews = this.getReviews();
+        const dbReviews = dbData.initialData.reviews || [];
+        
+        const reviewMap = new Map();
+        existingReviews.forEach(r => reviewMap.set(r.id, r));
+        
+        dbReviews.forEach(dbReview => {
+            if (!reviewMap.has(dbReview.id)) {
+                reviewMap.set(dbReview.id, dbReview);
+            }
+        });
+        
+        const mergedReviews = Array.from(reviewMap.values());
+        localStorage.setItem(this.storageKeys.reviews, JSON.stringify(mergedReviews));
+
+        console.log('✅ Données fusionnées:', {
+            customers: mergedCustomers.length,
+            orders: mergedOrders.length,
+            reviews: mergedReviews.length
+        });
     }
 
     async loadProductsFromAPI() {
@@ -186,7 +248,7 @@ class DataManager {
 
     createOrder(orderData) {
         const orders = this.getOrders();
-        const newId = Math.max(...orders.map(o => o.id), 0) + 1;
+        const newId = orders.length > 0 ? Math.max(...orders.map(o => o.id), 0) + 1 : 1;
         
         const newOrder = {
             id: newId,
@@ -196,6 +258,9 @@ class DataManager {
 
         orders.push(newOrder);
         localStorage.setItem(this.storageKeys.orders, JSON.stringify(orders));
+        
+        console.log('✅ Order created:', newOrder);
+        console.log('📊 Total orders now:', orders.length);
         
         return newOrder;
     }
@@ -384,6 +449,52 @@ class DataManager {
         return orders.filter(o => o.status === status);
     }
 
+    // ==================== CUSTOMER-USER LINKING ====================
+
+    ensureUserCustomerRecords() {
+        try {
+            // Charger les utilisateurs et les clients
+            const usersData = localStorage.getItem('users');
+            const users = usersData ? JSON.parse(usersData) : [];
+            
+            let customers = this.getCustomers();
+            
+            // Pour chaque utilisateur avec rôle "user", créer un client s'il n'existe pas
+            users.forEach(user => {
+                if (user.role === 'user') {
+                    const existingCustomer = customers.find(c => c.email === user.email);
+                    
+                    if (!existingCustomer) {
+                        const newCustomerId = customers.length > 0 
+                            ? Math.max(...customers.map(c => c.id), 0) + 1 
+                            : 1;
+                        
+                        const newCustomer = {
+                            id: newCustomerId,
+                            name: user.name,
+                            email: user.email,
+                            phone: '+0000000000',
+                            address: 'Not provided',
+                            createdAt: user.createdAt || new Date().toISOString(),
+                            totalOrders: 0,
+                            totalSpent: 0
+                        };
+                        
+                        customers.push(newCustomer);
+                        console.log(`✅ Customer record created for user: ${user.email}`);
+                    }
+                }
+            });
+            
+            // Sauvegarder les clients mis à jour
+            if (customers.length > 0) {
+                localStorage.setItem(this.storageKeys.customers, JSON.stringify(customers));
+            }
+        } catch (error) {
+            console.error('Error ensuring user customer records:', error);
+        }
+    }
+
     // ==================== RESET ====================
 
     async resetAllData() {
@@ -438,8 +549,33 @@ class DataManager {
         document.body.removeChild(link);
     }
 
-    // Synchroniser les commandes vers le format DB.json
+    // Synchroniser les commandes vers le format DB.json (sauvegarde dans localStorage uniquement)
     syncOrdersToDB() {
+        const orders = this.getOrders();
+        const customers = this.getCustomers();
+        const reviews = this.getReviews();
+        
+        // Créer l'objet DB.json format
+        const dbData = {
+            users: JSON.parse(localStorage.getItem('users') || '[]'),
+            initialData: {
+                customers: customers,
+                orders: orders,
+                reviews: reviews
+            }
+        };
+        
+        // Sauvegarder dans localStorage (c'est la source de vérité)
+        localStorage.setItem('shophub_db_backup', JSON.stringify(dbData));
+        
+        // Déclencher un événement pour mettre à jour le dashboard
+        window.dispatchEvent(new CustomEvent('ordersUpdated', { detail: { orders } }));
+        
+        console.log('✅ Données synchronisées dans localStorage');
+    }
+
+    // Exporter DB.json (pour téléchargement manuel par l'admin)
+    exportDBJson() {
         const orders = this.getOrders();
         const customers = this.getCustomers();
         const reviews = this.getReviews();
@@ -461,14 +597,14 @@ class DataManager {
         const url = URL.createObjectURL(blob);
         
         link.setAttribute('href', url);
-        link.setAttribute('download', `DB_updated_${new Date().toISOString().split('T')[0]}.json`);
+        link.setAttribute('download', 'DB.json');
         link.style.visibility = 'hidden';
         
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         
-        console.log('✅ Données synchronisées - fichier DB.json téléchargé');
+        console.log('✅ DB.json exporté');
     }
 }
 

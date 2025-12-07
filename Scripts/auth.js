@@ -158,6 +158,11 @@ class AuthManager {
         const user = this.users.find(u => u.email === email && u.password === password);
 
         if (user) {
+            // Pour les utilisateurs avec rôle "user", créer/lier un enregistrement client
+            if (user.role === 'user') {
+                this.ensureCustomerRecord(user);
+            }
+
             // Créer la session
             const sessionData = {
                 id: user.id,
@@ -267,6 +272,48 @@ class AuthManager {
     static hasRole(role) {
         const user = AuthManager.getCurrentUser();
         return user && user.role === role;
+    }
+
+    // Créer ou lier un enregistrement client pour un utilisateur
+    ensureCustomerRecord(user) {
+        try {
+            // Charger les clients depuis localStorage
+            const customersData = localStorage.getItem('shophub_customers');
+            let customers = customersData ? JSON.parse(customersData) : [];
+
+            // Vérifier si un client existe déjà avec cet email
+            let customer = customers.find(c => c.email === user.email);
+
+            if (!customer) {
+                // Créer un nouveau client pour cet utilisateur
+                const newCustomerId = customers.length > 0 
+                    ? Math.max(...customers.map(c => c.id), 0) + 1 
+                    : 1;
+
+                customer = {
+                    id: newCustomerId,
+                    name: user.name,
+                    email: user.email,
+                    phone: '+0000000000',
+                    address: 'Not provided',
+                    createdAt: new Date().toISOString(),
+                    totalOrders: 0,
+                    totalSpent: 0
+                };
+
+                customers.push(customer);
+                localStorage.setItem('shophub_customers', JSON.stringify(customers));
+                console.log('✅ Customer record created for user:', user.email);
+            } else {
+                // Mettre à jour le nom si nécessaire
+                if (customer.name !== user.name) {
+                    customer.name = user.name;
+                    localStorage.setItem('shophub_customers', JSON.stringify(customers));
+                }
+            }
+        } catch (error) {
+            console.error('Error ensuring customer record:', error);
+        }
     }
 }
 

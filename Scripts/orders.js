@@ -28,8 +28,18 @@ class OrdersManager {
             this.orders = allOrders;
         } else {
             // Les utilisateurs normaux voient seulement leurs commandes
-            // On suppose que customerId correspond à l'ID de l'utilisateur
-            this.orders = allOrders.filter(order => order.customerId === currentUser.id);
+            // Filtrer par email du client (les commandes ont customerName qui correspond au nom du client)
+            // On cherche le client correspondant à l'utilisateur par email
+            const customers = this.dataManager.getCustomers();
+            const userCustomer = customers.find(c => c.email === currentUser.email);
+            
+            if (userCustomer) {
+                // Filtrer les commandes par customerId du client trouvé
+                this.orders = allOrders.filter(order => order.customerId === userCustomer.id);
+            } else {
+                // Si aucun client trouvé, pas de commandes
+                this.orders = [];
+            }
         }
         
         this.renderTable();
@@ -97,18 +107,26 @@ class OrdersManager {
                             title="Voir détails">
                         <i class="fas fa-eye"></i>
                     </button>
+                    ${isAdmin ? `
                     <button onclick="window.ordersManager.updateStatus(${order.id})" 
                             class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300 mx-1"
                             title="Changer le statut">
                         <i class="fas fa-edit"></i>
                     </button>
-                    ${isAdmin ? `
                     <button onclick="window.ordersManager.deleteOrder(${order.id})" 
                             class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 mx-1"
                             title="Supprimer">
                         <i class="fas fa-trash"></i>
                     </button>
+                    ` : `
+                    ${order.status === 'pending' ? `
+                    <button onclick="window.ordersManager.cancelOrder(${order.id})" 
+                            class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 mx-1"
+                            title="Annuler la commande">
+                        <i class="fas fa-times-circle"></i>
+                    </button>
                     ` : ''}
+                    `}
                 </td>
             </tr>
         `).join('');
@@ -141,7 +159,13 @@ class OrdersManager {
         
         // Filtrer par rôle si non-admin
         if (!isAdmin) {
-            allOrders = allOrders.filter(order => order.customerId === currentUser.id);
+            const customers = this.dataManager.getCustomers();
+            const userCustomer = customers.find(c => c.email === currentUser.email);
+            if (userCustomer) {
+                allOrders = allOrders.filter(order => order.customerId === userCustomer.id);
+            } else {
+                allOrders = [];
+            }
         }
         
         if (!query) {
@@ -162,7 +186,13 @@ class OrdersManager {
         
         // Filtrer par rôle si non-admin
         if (!isAdmin) {
-            allOrders = allOrders.filter(order => order.customerId === currentUser.id);
+            const customers = this.dataManager.getCustomers();
+            const userCustomer = customers.find(c => c.email === currentUser.email);
+            if (userCustomer) {
+                allOrders = allOrders.filter(order => order.customerId === userCustomer.id);
+            } else {
+                allOrders = [];
+            }
         }
         
         if (!status) {
@@ -281,7 +311,13 @@ class OrdersManager {
             if (isAdmin) {
                 this.orders = allOrders;
             } else {
-                this.orders = allOrders.filter(order => order.customerId === currentUser.id);
+                const customers = this.dataManager.getCustomers();
+                const userCustomer = customers.find(c => c.email === currentUser.email);
+                if (userCustomer) {
+                    this.orders = allOrders.filter(order => order.customerId === userCustomer.id);
+                } else {
+                    this.orders = [];
+                }
             }
             
             this.renderTable();
@@ -290,6 +326,81 @@ class OrdersManager {
                 icon: 'success',
                 title: 'Statut mis à jour !',
                 text: `La commande est maintenant : ${this.getStatusLabel(status)}`,
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+    }
+
+    async cancelOrder(id) {
+        const order = this.dataManager.getOrderById(id);
+        
+        if (!order) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Erreur',
+                text: 'Commande introuvable'
+            });
+            return;
+        }
+
+        if (order.status !== 'pending') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Impossible d\'annuler',
+                text: 'Seules les commandes en attente peuvent être annulées'
+            });
+            return;
+        }
+
+        const result = await Swal.fire({
+            title: 'Annuler cette commande ?',
+            html: `
+                <p class="text-gray-600">Commande #${order.id}</p>
+                <p class="text-sm text-gray-500">Montant: $${order.totalAmount.toFixed(2)}</p>
+                <p class="font-semibold text-red-600 mt-2">Cette action est irréversible !</p>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Oui, annuler !',
+            cancelButtonText: 'Non'
+        });
+
+        if (result.isConfirmed) {
+            // Mettre à jour le statut à "cancelled"
+            this.dataManager.updateOrder(id, { 
+                status: 'cancelled',
+                cancelledAt: new Date().toISOString()
+            });
+            
+            // Sauvegarder dans DB.json format
+            this.dataManager.syncOrdersToDB();
+            
+            // Recharger les commandes filtrées
+            const currentUser = AuthManager.getCurrentUser();
+            const isAdmin = AuthManager.hasRole('admin');
+            const allOrders = this.dataManager.getOrders();
+            
+            if (isAdmin) {
+                this.orders = allOrders;
+            } else {
+                const customers = this.dataManager.getCustomers();
+                const userCustomer = customers.find(c => c.email === currentUser.email);
+                if (userCustomer) {
+                    this.orders = allOrders.filter(order => order.customerId === userCustomer.id);
+                } else {
+                    this.orders = [];
+                }
+            }
+            
+            this.renderTable();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Commande annulée !',
+                text: 'Votre commande a été annulée avec succès',
                 timer: 2000,
                 showConfirmButton: false
             });

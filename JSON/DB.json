@@ -50,6 +50,16 @@
         "createdAt": "2025-01-14T15:45:00.000Z",
         "totalOrders": 8,
         "totalSpent": 879.60
+      },
+      {
+        "id": 4,
+        "name": "Regular User",
+        "email": "user@app.com",
+        "phone": "+0000000000",
+        "address": "Not provided",
+        "createdAt": "2025-01-15T14:30:00.000Z",
+        "totalOrders": 0,
+        "totalSpent": 0
       }
     ],
     "orders": [

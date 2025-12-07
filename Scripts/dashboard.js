@@ -47,8 +47,12 @@ class Dashboard {
         // Total Orders
         document.getElementById('totalOrders').textContent = orders.length;
 
-        // Total Revenue
-        const totalRevenue = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+        // Total Revenue - calculer avec tous les statuts sauf cancelled
+        const validOrders = orders.filter(order => order.status !== 'cancelled');
+        const totalRevenue = validOrders.reduce((sum, order) => {
+            const amount = parseFloat(order.totalAmount) || 0;
+            return sum + amount;
+        }, 0);
         document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
 
         // Active Customers
@@ -370,10 +374,37 @@ class Dashboard {
     }
 
     attachEventListeners() {
+        // Export DB.json Button (Admin only)
+        const exportDBBtn = document.getElementById('exportDBBtn');
+        if (exportDBBtn) {
+            exportDBBtn.addEventListener('click', () => {
+                this.dataManager.exportDBJson();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Export réussi !',
+                    text: 'Le fichier DB.json a été téléchargé',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            });
+        }
+
         // Reset Data Button (Admin only)
         const resetBtn = document.getElementById('resetDataBtn');
         if (resetBtn) {
             resetBtn.addEventListener('click', () => this.resetData());
+        }
+
+        // Refresh Dashboard Button
+        const refreshBtn = document.getElementById('refreshDashboardBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                refreshBtn.querySelector('i').classList.add('fa-spin');
+                this.refreshKPIs();
+                setTimeout(() => {
+                    refreshBtn.querySelector('i').classList.remove('fa-spin');
+                }, 1000);
+            });
         }
 
         // Observer pour le changement de thème
@@ -385,6 +416,97 @@ class Dashboard {
             attributes: true,
             attributeFilter: ['class']
         });
+
+        // Écouter les mises à jour des commandes
+        window.addEventListener('ordersUpdated', () => {
+            this.refreshKPIs();
+        });
+
+        // Écouter les changements de localStorage pour les commandes
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'shophub_orders') {
+                this.refreshKPIs();
+            }
+        });
+
+        // Rafraîchir les KPIs toutes les 10 secondes si on est sur le dashboard
+        if (window.location.pathname.includes('dashboard.html')) {
+            setInterval(() => {
+                this.refreshKPIs();
+            }, 10000);
+        }
+    }
+
+    refreshKPIs() {
+        // Recharger les données et mettre à jour les KPIs
+        const orders = this.dataManager.getOrders();
+        const customers = this.dataManager.getCustomers();
+        const products = this.dataManager.getProducts();
+
+        // Total Orders
+        document.getElementById('totalOrders').textContent = orders.length;
+
+        // Total Revenue - calculer avec tous les statuts sauf cancelled
+        const validOrders = orders.filter(order => order.status !== 'cancelled');
+        const totalRevenue = validOrders.reduce((sum, order) => {
+            const amount = parseFloat(order.totalAmount) || 0;
+            return sum + amount;
+        }, 0);
+        document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+
+        // Active Customers
+        document.getElementById('activeCustomers').textContent = customers.length;
+
+        // Pending Orders
+        const pendingOrders = orders.filter(o => o.status === 'pending').length;
+        document.getElementById('pendingOrders').textContent = pendingOrders;
+
+        // Top Product
+        const productSales = {};
+        orders.forEach(order => {
+            if (order.status !== 'cancelled') {
+                order.items.forEach(item => {
+                    productSales[item.productId] = (productSales[item.productId] || 0) + item.quantity;
+                });
+            }
+        });
+
+        const topProductId = Object.keys(productSales).reduce((a, b) => 
+            productSales[a] > productSales[b] ? a : b, null
+        );
+
+        if (topProductId) {
+            const topProduct = products.find(p => p.id == topProductId);
+            document.getElementById('topProduct').textContent = topProduct?.title?.substring(0, 20) || '-';
+        } else {
+            document.getElementById('topProduct').textContent = '-';
+        }
+
+        // Mettre à jour les graphiques
+        this.updateCharts();
+    }
+
+    updateCharts() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#e5e7eb' : '#374151';
+        const gridColor = isDark ? '#374151' : '#e5e7eb';
+
+        // Mettre à jour le graphique donut avec les nouveaux statuts
+        const orders = this.dataManager.getOrders();
+        const statusCount = {
+            pending: 0,
+            shipped: 0,
+            delivered: 0,
+            cancelled: 0
+        };
+
+        orders.forEach(order => {
+            statusCount[order.status]++;
+        });
+
+        if (this.charts.donut) {
+            this.charts.donut.updateSeries(Object.values(statusCount));
+        }
     }
 
     updateChartsTheme() {
