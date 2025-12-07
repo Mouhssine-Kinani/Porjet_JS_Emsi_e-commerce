@@ -1,5 +1,7 @@
 // sidebar.js - Logique du menu latéral
 
+import { AuthManager } from './auth.js';
+
 class Sidebar {
     constructor() {
         this.sidebar = document.getElementById('sidebar');
@@ -10,11 +12,34 @@ class Sidebar {
 
     init() {
         this.setActiveMenuItem();
+        this.handleRoleBasedUI();
         this.attachEventListeners();
         this.handleResize();
         // Close sidebar by default on mobile
         if (window.innerWidth <= 1010) {
             this.closeSidebar();
+        }
+    }
+
+    handleRoleBasedUI() {
+        if (!AuthManager.isAuthenticated()) {
+            return;
+        }
+        
+        const isAdmin = AuthManager.hasRole('admin');
+        
+        if (!isAdmin) {
+            // Hide dashboard link
+            const dashboardLink = this.sidebar.querySelector('a[href="dashboard.html"]');
+            if (dashboardLink) {
+                dashboardLink.closest('li').style.display = 'none';
+            }
+            
+            // Hide customers link
+            const customersLink = this.sidebar.querySelector('a[href="customers.html"]');
+            if (customersLink) {
+                customersLink.closest('li').style.display = 'none';
+            }
         }
     }
 

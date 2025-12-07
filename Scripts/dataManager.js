@@ -437,6 +437,39 @@ class DataManager {
         link.click();
         document.body.removeChild(link);
     }
+
+    // Synchroniser les commandes vers le format DB.json
+    syncOrdersToDB() {
+        const orders = this.getOrders();
+        const customers = this.getCustomers();
+        const reviews = this.getReviews();
+        
+        // Créer l'objet DB.json format
+        const dbData = {
+            users: JSON.parse(localStorage.getItem('users') || '[]'),
+            initialData: {
+                customers: customers,
+                orders: orders,
+                reviews: reviews
+            }
+        };
+        
+        // Créer un blob JSON et le télécharger
+        const jsonString = JSON.stringify(dbData, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        
+        link.setAttribute('href', url);
+        link.setAttribute('download', `DB_updated_${new Date().toISOString().split('T')[0]}.json`);
+        link.style.visibility = 'hidden';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        console.log('✅ Données synchronisées - fichier DB.json téléchargé');
+    }
 }
 
 export { DataManager };

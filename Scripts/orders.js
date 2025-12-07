@@ -18,7 +18,20 @@ class OrdersManager {
         }
 
         await this.dataManager.loadAllData();
-        this.orders = this.dataManager.getOrders();
+        
+        // Filtrer les commandes selon le rôle
+        const currentUser = AuthManager.getCurrentUser();
+        const allOrders = this.dataManager.getOrders();
+        
+        if (AuthManager.hasRole('admin')) {
+            // Admins voient toutes les commandes
+            this.orders = allOrders;
+        } else {
+            // Les utilisateurs normaux voient seulement leurs commandes
+            // On suppose que customerId correspond à l'ID de l'utilisateur
+            this.orders = allOrders.filter(order => order.customerId === currentUser.id);
+        }
+        
         this.renderTable();
         this.attachEventListeners();
     }
@@ -45,6 +58,7 @@ class OrdersManager {
 
     renderTable() {
         const tbody = document.getElementById('ordersTableBody');
+        const isAdmin = AuthManager.hasRole('admin');
 
         if (this.orders.length === 0) {
             tbody.innerHTML = `
@@ -88,11 +102,13 @@ class OrdersManager {
                             title="Changer le statut">
                         <i class="fas fa-edit"></i>
                     </button>
+                    ${isAdmin ? `
                     <button onclick="window.ordersManager.deleteOrder(${order.id})" 
                             class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 mx-1"
                             title="Supprimer">
                         <i class="fas fa-trash"></i>
                     </button>
+                    ` : ''}
                 </td>
             </tr>
         `).join('');
@@ -119,10 +135,18 @@ class OrdersManager {
     }
 
     handleSearch(query) {
+        const currentUser = AuthManager.getCurrentUser();
+        const isAdmin = AuthManager.hasRole('admin');
+        let allOrders = this.dataManager.getOrders();
+        
+        // Filtrer par rôle si non-admin
+        if (!isAdmin) {
+            allOrders = allOrders.filter(order => order.customerId === currentUser.id);
+        }
+        
         if (!query) {
-            this.orders = this.dataManager.getOrders();
+            this.orders = allOrders;
         } else {
-            const allOrders = this.dataManager.getOrders();
             this.orders = allOrders.filter(order => 
                 order.customerName.toLowerCase().includes(query.toLowerCase()) ||
                 order.id.toString().includes(query)
@@ -132,10 +156,19 @@ class OrdersManager {
     }
 
     handleStatusFilter(status) {
+        const currentUser = AuthManager.getCurrentUser();
+        const isAdmin = AuthManager.hasRole('admin');
+        let allOrders = this.dataManager.getOrders();
+        
+        // Filtrer par rôle si non-admin
+        if (!isAdmin) {
+            allOrders = allOrders.filter(order => order.customerId === currentUser.id);
+        }
+        
         if (!status) {
-            this.orders = this.dataManager.getOrders();
+            this.orders = allOrders;
         } else {
-            this.orders = this.dataManager.filterOrdersByStatus(status);
+            this.orders = allOrders.filter(order => order.status === status);
         }
         this.renderTable();
     }
@@ -236,7 +269,21 @@ class OrdersManager {
             }
 
             this.dataManager.updateOrder(id, updateData);
-            this.orders = this.dataManager.getOrders();
+            
+            // Sauvegarder dans DB.json format
+            this.dataManager.syncOrdersToDB();
+            
+            // Recharger les commandes filtrées
+            const currentUser = AuthManager.getCurrentUser();
+            const isAdmin = AuthManager.hasRole('admin');
+            const allOrders = this.dataManager.getOrders();
+            
+            if (isAdmin) {
+                this.orders = allOrders;
+            } else {
+                this.orders = allOrders.filter(order => order.customerId === currentUser.id);
+            }
+            
             this.renderTable();
             
             Swal.fire({

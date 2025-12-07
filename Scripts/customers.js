@@ -13,6 +13,19 @@ class CustomersManager {
             window.location.href = '../index.html';
             return;
         }
+
+        // Vérifier le rôle - seuls les admins peuvent accéder aux clients
+        if (!AuthManager.hasRole('admin')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Accès refusé',
+                text: 'Vous n\'avez pas les permissions nécessaires pour accéder à cette page.',
+                confirmButtonText: 'OK'
+            }).then(() => {
+                window.location.href = 'products.html';
+            });
+            return;
+        }
         await this.dataManager.loadAllData();
         this.customers = this.dataManager.getCustomers();
         this.renderTable();

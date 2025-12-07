@@ -29,6 +29,7 @@ class ReviewsManager {
 
     renderTable() {
         const tbody = document.getElementById('reviewsTableBody');
+        const isAdmin = AuthManager.hasRole('admin');
         tbody.innerHTML = this.reviews.map(review => `
             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                 <td class="px-6 py-4">${review.id}</td>
@@ -39,7 +40,9 @@ class ReviewsManager {
                 <td class="px-6 py-4 text-sm">${new Date(review.createdAt).toLocaleDateString('fr-FR')}</td>
                 <td class="px-6 py-4 text-right">
                     <button onclick="window.reviewsManager.viewReview(${review.id})" class="text-blue-600 hover:text-blue-900 mx-1"><i class="fas fa-eye"></i></button>
+                    ${isAdmin ? `
                     <button onclick="window.reviewsManager.deleteReview(${review.id})" class="text-red-600 hover:text-red-900 mx-1"><i class="fas fa-trash"></i></button>
+                    ` : ''}
                 </td>
             </tr>
         `).join('');

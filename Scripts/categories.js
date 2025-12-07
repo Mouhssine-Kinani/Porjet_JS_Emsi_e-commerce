@@ -20,12 +20,25 @@ class CategoriesManager {
         await this.dataManager.loadAllData();
         this.categories = this.dataManager.getCategories();
         
+        // Masquer les boutons pour les non-admins
+        this.handleRoleBasedUI();
+        
         this.renderTable();
         this.attachEventListeners();
     }
 
+    handleRoleBasedUI() {
+        const isAdmin = AuthManager.hasRole('admin');
+        const addBtn = document.getElementById('addCategoryBtn');
+        
+        if (!isAdmin && addBtn) {
+            addBtn.style.display = 'none';
+        }
+    }
+
     renderTable() {
         const tbody = document.getElementById('categoriesTableBody');
+        const isAdmin = AuthManager.hasRole('admin');
 
         if (this.categories.length === 0) {
             tbody.innerHTML = `
@@ -54,12 +67,14 @@ class CategoriesManager {
                     <button onclick="window.categoriesManager.viewCategory(${category.id})" class="text-blue-600 hover:text-blue-900 mx-1" title="Voir détails">
                         <i class="fas fa-eye"></i>
                     </button>
+                    ${isAdmin ? `
                     <button onclick="window.categoriesManager.editCategory(${category.id})" class="text-yellow-600 hover:text-yellow-900 mx-1" title="Modifier">
                         <i class="fas fa-edit"></i>
                     </button>
                     <button onclick="window.categoriesManager.deleteCategory(${category.id})" class="text-red-600 hover:text-red-900 mx-1" title="Supprimer">
                         <i class="fas fa-trash"></i>
                     </button>
+                    ` : ''}
                 </td>
             </tr>
         `).join('');
@@ -99,6 +114,7 @@ class CategoriesManager {
         );
         
         const tbody = document.getElementById('categoriesTableBody');
+        const isAdmin = AuthManager.hasRole('admin');
         tbody.innerHTML = filtered.map(category => `
             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">${category.id}</td>
@@ -114,12 +130,14 @@ class CategoriesManager {
                     <button onclick="window.categoriesManager.viewCategory(${category.id})" class="text-blue-600 hover:text-blue-900 mx-1">
                         <i class="fas fa-eye"></i>
                     </button>
+                    ${isAdmin ? `
                     <button onclick="window.categoriesManager.editCategory(${category.id})" class="text-yellow-600 hover:text-yellow-900 mx-1">
                         <i class="fas fa-edit"></i>
                     </button>
                     <button onclick="window.categoriesManager.deleteCategory(${category.id})" class="text-red-600 hover:text-red-900 mx-1">
                         <i class="fas fa-trash"></i>
                     </button>
+                    ` : ''}
                 </td>
             </tr>
         `).join('');

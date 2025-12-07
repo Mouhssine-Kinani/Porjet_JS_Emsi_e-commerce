@@ -29,10 +29,22 @@ class ProductsManager {
         this.categories = this.dataManager.getCategories();
         this.filteredProducts = [...this.products];
         
+        // Masquer les boutons pour les non-admins
+        this.handleRoleBasedUI();
+        
         this.populateCategoryFilters();
         this.renderTable();
         this.renderPagination();
         this.attachEventListeners();
+    }
+
+    handleRoleBasedUI() {
+        const isAdmin = AuthManager.hasRole('admin');
+        const addBtn = document.getElementById('addProductBtn');
+        
+        if (!isAdmin && addBtn) {
+            addBtn.style.display = 'none';
+        }
     }
 
     populateCategoryFilters() {
@@ -60,6 +72,7 @@ class ProductsManager {
         const start = (this.currentPage - 1) * this.itemsPerPage;
         const end = start + this.itemsPerPage;
         const paginatedProducts = this.filteredProducts.slice(start, end);
+        const isAdmin = AuthManager.hasRole('admin');
 
         if (paginatedProducts.length === 0) {
             tbody.innerHTML = `
@@ -107,6 +120,7 @@ class ProductsManager {
                             title="Voir détails">
                         <i class="fas fa-eye"></i>
                     </button>
+                    ${isAdmin ? `
                     <button onclick="window.productsManager.editProduct(${product.id})" 
                             class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300 mx-1"
                             title="Modifier">
@@ -117,6 +131,7 @@ class ProductsManager {
                             title="Supprimer">
                         <i class="fas fa-trash"></i>
                     </button>
+                    ` : ''}
                 </td>
             </tr>
         `).join('');
