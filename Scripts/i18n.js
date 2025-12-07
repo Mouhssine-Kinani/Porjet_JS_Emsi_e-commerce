@@ -77,7 +77,56 @@ class I18n {
                 'msg.deleteSuccess': 'Élément supprimé avec succès',
                 'msg.saveSuccess': 'Enregistré avec succès',
                 'msg.updateSuccess': 'Mis à jour avec succès',
-                'msg.error': 'Une erreur est survenue'
+                'msg.error': 'Une erreur est survenue',
+
+                // Categories Page
+                'categories.title': 'Catégories',
+                'categories.subtitle': 'Gérez vos catégories de produits',
+                'categories.add': 'Ajouter',
+                'categories.addCategory': 'Ajouter une catégorie',
+                'categories.editCategory': 'Modifier la catégorie',
+                'categories.name': 'Nom',
+                'categories.description': 'Description',
+                'categories.slug': 'Slug',
+                'categories.products': 'Produits',
+                'categories.id': 'ID',
+                'categories.exportCSV': 'Export CSV',
+
+                // Reviews Page
+                'reviews.title': 'Avis Clients',
+                'reviews.subtitle': 'Gérez les avis et évaluations',
+                'reviews.id': 'ID',
+                'reviews.customer': 'Client',
+                'reviews.product': 'Produit',
+                'reviews.rating': 'Note',
+                'reviews.comment': 'Commentaire',
+                'reviews.date': 'Date',
+                'reviews.allRatings': 'Toutes les notes',
+
+                // Customers Page
+                'customers.title': 'Clients',
+                'customers.subtitle': 'Gérez vos clients',
+                'customers.id': 'ID',
+                'customers.name': 'Nom',
+                'customers.email': 'Email',
+                'customers.phone': 'Téléphone',
+                'customers.orders': 'Commandes',
+                'customers.totalSpent': 'Total Dépensé',
+
+                // Orders Page
+                'orders.title': 'Commandes',
+                'orders.subtitle': 'Gérez vos commandes',
+                'orders.id': 'ID',
+                'orders.customer': 'Client',
+                'orders.amount': 'Montant',
+                'orders.status': 'Statut',
+                'orders.date': 'Date',
+                'orders.allStatuses': 'Tous les statuts',
+
+                // User Menu
+                'user.profile': 'Profil',
+                'user.settings': 'Paramètres',
+                'user.logout': 'Déconnexion'
             },
 
             en: {
@@ -143,7 +192,56 @@ class I18n {
                 'msg.deleteSuccess': 'Item deleted successfully',
                 'msg.saveSuccess': 'Saved successfully',
                 'msg.updateSuccess': 'Updated successfully',
-                'msg.error': 'An error occurred'
+                'msg.error': 'An error occurred',
+
+                // Categories Page
+                'categories.title': 'Categories',
+                'categories.subtitle': 'Manage your product categories',
+                'categories.add': 'Add',
+                'categories.addCategory': 'Add Category',
+                'categories.editCategory': 'Edit Category',
+                'categories.name': 'Name',
+                'categories.description': 'Description',
+                'categories.slug': 'Slug',
+                'categories.products': 'Products',
+                'categories.id': 'ID',
+                'categories.exportCSV': 'Export CSV',
+
+                // Reviews Page
+                'reviews.title': 'Customer Reviews',
+                'reviews.subtitle': 'Manage reviews and ratings',
+                'reviews.id': 'ID',
+                'reviews.customer': 'Customer',
+                'reviews.product': 'Product',
+                'reviews.rating': 'Rating',
+                'reviews.comment': 'Comment',
+                'reviews.date': 'Date',
+                'reviews.allRatings': 'All Ratings',
+
+                // Customers Page
+                'customers.title': 'Customers',
+                'customers.subtitle': 'Manage your customers',
+                'customers.id': 'ID',
+                'customers.name': 'Name',
+                'customers.email': 'Email',
+                'customers.phone': 'Phone',
+                'customers.orders': 'Orders',
+                'customers.totalSpent': 'Total Spent',
+
+                // Orders Page
+                'orders.title': 'Orders',
+                'orders.subtitle': 'Manage your orders',
+                'orders.id': 'ID',
+                'orders.customer': 'Customer',
+                'orders.amount': 'Amount',
+                'orders.status': 'Status',
+                'orders.date': 'Date',
+                'orders.allStatuses': 'All Statuses',
+
+                // User Menu
+                'user.profile': 'Profile',
+                'user.settings': 'Settings',
+                'user.logout': 'Logout'
             },
 
             ar: {
@@ -209,7 +307,56 @@ class I18n {
                 'msg.deleteSuccess': 'تم حذف العنصر بنجاح',
                 'msg.saveSuccess': 'تم الحفظ بنجاح',
                 'msg.updateSuccess': 'تم التحديث بنجاح',
-                'msg.error': 'حدث خطأ'
+                'msg.error': 'حدث خطأ',
+
+                // Categories Page
+                'categories.title': 'الفئات',
+                'categories.subtitle': 'إدارة فئات المنتجات',
+                'categories.add': 'إضافة',
+                'categories.addCategory': 'إضافة فئة',
+                'categories.editCategory': 'تعديل الفئة',
+                'categories.name': 'الاسم',
+                'categories.description': 'الوصف',
+                'categories.slug': 'الرابط',
+                'categories.products': 'المنتجات',
+                'categories.id': 'المعرف',
+                'categories.exportCSV': 'تصدير CSV',
+
+                // Reviews Page
+                'reviews.title': 'آراء العملاء',
+                'reviews.subtitle': 'إدارة التقييمات والآراء',
+                'reviews.id': 'المعرف',
+                'reviews.customer': 'العميل',
+                'reviews.product': 'المنتج',
+                'reviews.rating': 'التقييم',
+                'reviews.comment': 'التعليق',
+                'reviews.date': 'التاريخ',
+                'reviews.allRatings': 'جميع التقييمات',
+
+                // Customers Page
+                'customers.title': 'العملاء',
+                'customers.subtitle': 'إدارة عملائك',
+                'customers.id': 'المعرف',
+                'customers.name': 'الاسم',
+                'customers.email': 'البريد الإلكتروني',
+                'customers.phone': 'الهاتف',
+                'customers.orders': 'الطلبات',
+                'customers.totalSpent': 'إجمالي الإنفاق',
+
+                // Orders Page
+                'orders.title': 'الطلبات',
+                'orders.subtitle': 'إدارة طلباتك',
+                'orders.id': 'المعرف',
+                'orders.customer': 'العميل',
+                'orders.amount': 'المبلغ',
+                'orders.status': 'الحالة',
+                'orders.date': 'التاريخ',
+                'orders.allStatuses': 'جميع الحالات',
+
+                // User Menu
+                'user.profile': 'الملف الشخصي',
+                'user.settings': 'الإعدادات',
+                'user.logout': 'تسجيل الخروج'
             }
         };
     }
@@ -236,12 +383,18 @@ class I18n {
     applyLanguage(lang) {
         // Appliquer la direction RTL pour l'arabe
         const html = document.documentElement;
+        const body = document.body;
+        
         if (lang === 'ar') {
             html.setAttribute('dir', 'rtl');
             html.setAttribute('lang', 'ar');
+            body?.classList.add('rtl');
+            body?.classList.remove('ltr');
         } else {
             html.setAttribute('dir', 'ltr');
             html.setAttribute('lang', lang);
+            body?.classList.add('ltr');
+            body?.classList.remove('rtl');
         }
 
         // Traduire tous les éléments avec data-translate
@@ -250,8 +403,28 @@ class I18n {
             const key = element.getAttribute('data-translate');
             const translation = this.translate(key);
             
+            if (!translation || translation === key) return;
+            
+            // Gérer différents types d'éléments
             if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-                element.placeholder = translation;
+                if (element.type === 'submit' || element.type === 'button') {
+                    element.value = translation;
+                } else {
+                    element.placeholder = translation;
+                }
+            } else if (element.tagName === 'OPTION') {
+                // For options, update text but preserve value
+                const value = element.value;
+                element.textContent = translation;
+                element.value = value;
+            } else if (element.tagName === 'BUTTON') {
+                // Préserver les icônes si elles existent
+                const icon = element.querySelector('i');
+                if (icon) {
+                    element.innerHTML = icon.outerHTML + ' ' + translation;
+                } else {
+                    element.textContent = translation;
+                }
             } else {
                 element.textContent = translation;
             }
