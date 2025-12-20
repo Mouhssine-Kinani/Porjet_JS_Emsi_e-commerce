@@ -14,7 +14,6 @@ class ProductsManager {
         this.sortColumn = null;
         this.sortOrder = 'asc';
         this.currentProductId = null;
-        this.cart = this.loadCart();
         this.init();
     }
 
@@ -30,270 +29,10 @@ class ProductsManager {
         this.categories = this.dataManager.getCategories();
         this.filteredProducts = [...this.products];
         
-        // Masquer les boutons pour les non-admins
-        this.handleRoleBasedUI();
-        
         this.populateCategoryFilters();
         this.renderTable();
         this.renderPagination();
-        this.renderCart();
         this.attachEventListeners();
-    }
-
-    loadCart() {
-        const cartData = localStorage.getItem('shophub_cart');
-        return cartData ? JSON.parse(cartData) : [];
-    }
-
-    saveCart() {
-        localStorage.setItem('shophub_cart', JSON.stringify(this.cart));
-        this.renderCart();
-    }
-
-    addToCart(productId, quantity = 1) {
-        const product = this.dataManager.getProductById(productId);
-        if (!product) return;
-
-        const existingItem = this.cart.find(item => item.productId === productId);
-        
-        if (existingItem) {
-            existingItem.quantity += quantity;
-        } else {
-            this.cart.push({
-                productId: product.id,
-                title: product.title,
-                price: product.price,
-                image: product.image,
-                quantity: quantity
-            });
-        }
-
-        this.saveCart();
-        
-        Swal.fire({
-            icon: 'success',
-            title: 'Ajouté au panier !',
-            text: `${product.title} a été ajouté au panier`,
-            timer: 1500,
-            showConfirmButton: false
-        });
-    }
-
-    removeFromCart(productId) {
-        this.cart = this.cart.filter(item => item.productId !== productId);
-        this.saveCart();
-    }
-
-    updateCartQuantity(productId, quantity) {
-        const item = this.cart.find(item => item.productId === productId);
-        if (item) {
-            if (quantity <= 0) {
-                this.removeFromCart(productId);
-            } else {
-                item.quantity = quantity;
-                this.saveCart();
-            }
-        }
-    }
-
-    getCartTotal() {
-        return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
-    }
-
-    renderCart() {
-        const cartBtn = document.getElementById('cartBtn');
-        const cartBadge = document.getElementById('cartBadge');
-        const cartModal = document.getElementById('cartModal');
-        const cartItems = document.getElementById('cartItems');
-        const cartTotal = document.getElementById('cartTotal');
-        const cartCount = document.getElementById('cartCount');
-
-        if (cartBtn) {
-            cartBtn.style.display = 'flex';
-        }
-
-        if (cartBadge) {
-            const totalItems = this.cart.reduce((sum, item) => sum + item.quantity, 0);
-            cartBadge.textContent = totalItems;
-            cartBadge.style.display = totalItems > 0 ? 'flex' : 'none';
-        }
-
-        if (cartCount) {
-            const totalItems = this.cart.reduce((sum, item) => sum + item.quantity, 0);
-            cartCount.textContent = totalItems;
-        }
-
-        if (cartItems) {
-            if (this.cart.length === 0) {
-                cartItems.innerHTML = `
-                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-                        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
-                        <p>Votre panier est vide</p>
-                    </div>
-                `;
-            } else {
-                cartItems.innerHTML = this.cart.map(item => `
-                    <div class="flex items-center space-x-4 p-4 border-b border-gray-200 dark:border-gray-700">
-                        <img src="${item.image || 'https://via.placeholder.com/50'}" 
-                             alt="${item.title}" 
-                             class="w-16 h-16 object-cover rounded"
-                             onerror="this.src='https://via.placeholder.com/50'">
-                        <div class="flex-1">
-                            <h4 class="font-semibold text-gray-800 dark:text-white">${item.title}</h4>
-                            <p class="text-sm text-gray-600 dark:text-gray-400">$${item.price.toFixed(2)}</p>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <button onclick="window.productsManager.updateCartQuantity(${item.productId}, ${item.quantity - 1})" 
-                                    class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">
-                                <i class="fas fa-minus text-xs"></i>
-                            </button>
-                            <span class="w-8 text-center font-semibold">${item.quantity}</span>
-                            <button onclick="window.productsManager.updateCartQuantity(${item.productId}, ${item.quantity + 1})" 
-                                    class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">
-                                <i class="fas fa-plus text-xs"></i>
-                            </button>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-semibold text-green-600 dark:text-green-400">$${(item.price * item.quantity).toFixed(2)}</p>
-                            <button onclick="window.productsManager.removeFromCart(${item.productId})" 
-                                    class="text-red-600 hover:text-red-800 text-sm mt-1">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        }
-
-        if (cartTotal) {
-            cartTotal.textContent = `$${this.getCartTotal().toFixed(2)}`;
-        }
-    }
-
-    async placeOrder() {
-        if (this.cart.length === 0) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Panier vide',
-                text: 'Votre panier est vide'
-            });
-            return;
-        }
-
-        const currentUser = AuthManager.getCurrentUser();
-        if (!currentUser) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Erreur',
-                text: 'Vous devez être connecté pour passer une commande'
-            });
-            return;
-        }
-
-        // Obtenir le client correspondant
-        const customers = this.dataManager.getCustomers();
-        let customer = customers.find(c => c.email === currentUser.email);
-
-        if (!customer) {
-            // Créer le client si nécessaire en utilisant la méthode statique
-            // On doit créer une instance temporaire pour appeler ensureCustomerRecord
-            const tempAuth = new AuthManager();
-            tempAuth.ensureCustomerRecord(currentUser);
-            const updatedCustomers = this.dataManager.getCustomers();
-            customer = updatedCustomers.find(c => c.email === currentUser.email);
-        }
-
-        if (!customer) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Erreur',
-                text: 'Impossible de créer la commande'
-            });
-            return;
-        }
-
-        // Demander la méthode de paiement
-        const { value: paymentMethod } = await Swal.fire({
-            title: 'Méthode de paiement',
-            input: 'select',
-            inputOptions: {
-                credit_card: 'Carte bancaire',
-                paypal: 'PayPal',
-                cash_on_delivery: 'Paiement à la livraison'
-            },
-            inputPlaceholder: 'Sélectionner une méthode',
-            showCancelButton: true,
-            confirmButtonText: 'Confirmer la commande',
-            cancelButtonText: 'Annuler',
-            inputValidator: (value) => {
-                if (!value) {
-                    return 'Veuillez sélectionner une méthode de paiement';
-                }
-            }
-        });
-
-        if (!paymentMethod) return;
-
-        // Créer la commande
-        const orderData = {
-            customerId: customer.id,
-            customerName: customer.name,
-            items: this.cart.map(item => ({
-                productId: item.productId,
-                title: item.title,
-                price: item.price,
-                quantity: item.quantity
-            })),
-            totalAmount: this.getCartTotal(),
-            status: 'pending',
-            paymentMethod: paymentMethod
-        };
-
-        const newOrder = this.dataManager.createOrder(orderData);
-        console.log('✅ Order created successfully:', newOrder);
-        
-        // Mettre à jour les statistiques du client
-        customer.totalOrders = (customer.totalOrders || 0) + 1;
-        customer.totalSpent = (customer.totalSpent || 0) + orderData.totalAmount;
-        this.dataManager.updateCustomer(customer.id, {
-            totalOrders: customer.totalOrders,
-            totalSpent: customer.totalSpent
-        });
-
-        // Synchroniser avec DB.json format (télécharge le fichier mis à jour)
-        this.dataManager.syncOrdersToDB();
-        
-        // Déclencher un événement pour mettre à jour le dashboard si ouvert
-        window.dispatchEvent(new CustomEvent('ordersUpdated', { 
-            detail: { 
-                order: newOrder,
-                orders: this.dataManager.getOrders()
-            } 
-        }));
-
-        // Vider le panier
-        this.cart = [];
-        this.saveCart();
-
-        Swal.fire({
-            icon: 'success',
-            title: 'Commande passée !',
-            text: 'Votre commande a été créée avec succès',
-            confirmButtonText: 'Voir mes commandes'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = 'orders.html';
-            }
-        });
-    }
-
-    handleRoleBasedUI() {
-        const isAdmin = AuthManager.hasRole('admin');
-        const addBtn = document.getElementById('addProductBtn');
-        
-        if (!isAdmin && addBtn) {
-            addBtn.style.display = 'none';
-        }
     }
 
     populateCategoryFilters() {
@@ -316,12 +55,13 @@ class ProductsManager {
         });
     }
 
-    renderTable() {
+
+renderTable() {
+        this.renderCardView(); // Add this line to render cards
         const tbody = document.getElementById('productsTableBody');
         const start = (this.currentPage - 1) * this.itemsPerPage;
         const end = start + this.itemsPerPage;
         const paginatedProducts = this.filteredProducts.slice(start, end);
-        const isAdmin = AuthManager.hasRole('admin');
 
         if (paginatedProducts.length === 0) {
             tbody.innerHTML = `
@@ -369,7 +109,6 @@ class ProductsManager {
                             title="Voir détails">
                         <i class="fas fa-eye"></i>
                     </button>
-                    ${isAdmin ? `
                     <button onclick="window.productsManager.editProduct(${product.id})" 
                             class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300 mx-1"
                             title="Modifier">
@@ -380,16 +119,6 @@ class ProductsManager {
                             title="Supprimer">
                         <i class="fas fa-trash"></i>
                     </button>
-                    ` : ''}
-                    ${product.stock > 0 ? `
-                    <button onclick="window.productsManager.addToCart(${product.id})" 
-                            class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 mx-1"
-                            title="Ajouter au panier">
-                        <i class="fas fa-cart-plus"></i>
-                    </button>
-                    ` : `
-                    <span class="text-gray-400 text-xs">Rupture de stock</span>
-                    `}
                 </td>
             </tr>
         `).join('');
@@ -511,40 +240,6 @@ class ProductsManager {
             e.preventDefault();
             this.handleFormSubmit();
         });
-
-        // Cart Button
-        const cartBtn = document.getElementById('cartBtn');
-        if (cartBtn) {
-            cartBtn.addEventListener('click', () => {
-                document.getElementById('cartModal').classList.remove('hidden');
-            });
-        }
-
-        // Close Cart Modal
-        const closeCartModal = document.getElementById('closeCartModal');
-        if (closeCartModal) {
-            closeCartModal.addEventListener('click', () => {
-                document.getElementById('cartModal').classList.add('hidden');
-            });
-        }
-
-        // Place Order Button
-        const placeOrderBtn = document.getElementById('placeOrderBtn');
-        if (placeOrderBtn) {
-            placeOrderBtn.addEventListener('click', () => {
-                this.placeOrder();
-            });
-        }
-
-        // Close modal when clicking outside
-        const cartModal = document.getElementById('cartModal');
-        if (cartModal) {
-            cartModal.addEventListener('click', (e) => {
-                if (e.target === cartModal) {
-                    cartModal.classList.add('hidden');
-                }
-            });
-        }
 
         // Sort columns
         document.querySelectorAll('[data-sort]').forEach(th => {
@@ -851,6 +546,64 @@ class ProductsManager {
             timeout = setTimeout(later, wait);
         };
     }
+    // Add this method to the ProductsManager class
+renderCardView() {
+    const productsGrid = document.getElementById('productsGrid');
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    const end = start + this.itemsPerPage;
+    const paginatedProducts = this.filteredProducts.slice(start, end);
+
+    if (paginatedProducts.length === 0) {
+        productsGrid.innerHTML = `
+            <div class="col-span-2 text-center py-12">
+                <i class="fas fa-inbox text-4xl mb-4 text-gray-400"></i>
+                <p class="text-lg text-gray-500 dark:text-gray-400">Aucun produit trouvé</p>
+            </div>
+        `;
+        return;
+    }
+
+    productsGrid.innerHTML = paginatedProducts.map(product => {
+        const stockClass = product.stock > 20 ? 'stock-high' : 
+                         product.stock > 0 ? 'stock-medium' : 'stock-low';
+        
+        return `
+            <div class="product-card dark:bg-gray-800">
+                <div class="product-image-container">
+                    <img src="${product.image || 'https://via.placeholder.com/300'}" 
+                         alt="${product.title}"
+                         class="product-image">
+                    <div class="absolute top-2 right-2 flex space-x-1">
+                        <button onclick="window.productsManager.viewProduct(${product.id})" 
+                                class="p-2 bg-white/90 rounded-full text-blue-600 hover:bg-blue-50">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="window.productsManager.editProduct(${product.id})" 
+                                class="p-2 bg-white/90 rounded-full text-yellow-600 hover:bg-yellow-50">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="window.productsManager.deleteProduct(${product.id})" 
+                                class="p-2 bg-white/90 rounded-full text-red-600 hover:bg-red-50">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="product-details dark:bg-gray-800">
+                    <h3 class="product-title dark:text-white">${product.title}</h3>
+                    <span class="product-category">${product.category}</span>
+                    <div class="product-footer">
+                        <span class="product-price">$${product.price.toFixed(2)}</span>
+                        <span class="product-stock ${stockClass}">
+                            ${product.stock || 0} en stock
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+
 }
 
 // Initialiser
