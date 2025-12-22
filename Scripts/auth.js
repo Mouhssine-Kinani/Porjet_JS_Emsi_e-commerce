@@ -1,4 +1,4 @@
-// auth.js - Gestion de l'authentification avec POO
+// auth.js - Gestion de l'authentification 
 
 class AuthManager {
     constructor() {
